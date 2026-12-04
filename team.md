@@ -1,3 +1,4 @@
 # Team
 
-Project name: ____
+Project name: GreenCart Restocking
+
