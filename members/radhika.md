@@ -1,0 +1,1 @@
+Radhika — Cycle simulation, moving-average updates, CLI and demo cases.
