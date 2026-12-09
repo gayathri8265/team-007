@@ -1,1 +1,1 @@
-HI GUYS!
+Anushka — Inventory config, default items, and history.txt storage.
