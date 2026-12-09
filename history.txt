@@ -1,0 +1,7 @@
+cycle,alpha,truck_used,truck_cap,budget_used,budget_cap,total_sales,total_profit,top_items
+Cycle 1,0.50,185,200,940.00,1000.00,820,412.50,Whole Milk; Bananas; Eggs
+Cycle 2,0.30,192,200,985.50,1000.00,760,468.00,Olive Oil; Coffee Beans; Cheddar Cheese
+Cycle 3,0.70,200,200,890.00,1000.00,910,375.20,Whole Milk; Bananas; Sourdough Bread
+Cycle 4,0.50,196,200,962.00,1000.00,855,436.80,Whole Milk; Eggs; Greek Yogurt
+Cycle 5,0.40,200,200,992.50,1000.00,830,455.40,Coffee Beans; Cheddar Cheese; Whole Milk
+Cycle 6,0.60,198,200,954.00,1000.00,895,428.90,Bananas; Whole Milk; Orange Juice
