@@ -77,7 +77,7 @@ def calculate_restock(items, truck_capacity, budget, cycle_days, alpha):
             round(entry["demand_per_day"] * entry["effective_days"]),
             entry["current_stock"] + qty,
         )
-
+# Package final totals so CLI, demos, and web UI read the same dictionary
     summary = {
         "truck_used": total_units,
         "truck_capacity": int(truck_capacity),
