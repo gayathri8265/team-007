@@ -20,6 +20,7 @@ def take_units(cost, target_qty, remaining_space, remaining_budget):
 
 def determine_status(entry, qty):
     # Return a clear label showing how much of the item's need was met
+    # Check buffer first, then full stock, then partial/min-only caps
     if entry["buffer_restock_qty"] > 0:
         return "Full + Buffer"
     if entry["needed"] == 0:
