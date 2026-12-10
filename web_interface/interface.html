@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenCart — Store Restocking System</title>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --border: #dfe5dc;
+      --text: #1e2a22;
+      --muted: #5f6f64;
+      --green: #227a4b;
+      --green-dark: #195c38;
+      --green-soft: #e8f5ee;
+      --amber-soft: #fff4e0;
+      --amber: #9a6700;
+      --blue-soft: #e8f1fb;
+      --blue: #1d4ed8;
+      --gray-soft: #f0f2ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; color: var(--green-dark); }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .card-header h2 { margin: 0; }
+    .formula-box {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--green); }
+    .alpha-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .status-note {
+      font-size: 0.86rem;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-approve { background: #1d4ed8; color: #fff; }
+    .btn-approve:hover { background: #1e40af; }
+    .btn-approve:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--gray-soft); color: var(--text); border: 1px solid var(--border); padding: 7px 13px; font-size: 0.85rem; }
+    .btn-secondary:hover { background: #e3e7e1; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #fafbf9;
+    }
+    .table-wrap { overflow-x: auto; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--gray-soft);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.18rem; font-weight: 700; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-full { background: var(--green-soft); color: var(--green-dark); }
+    .badge-partial { background: var(--amber-soft); color: var(--amber); }
+    .badge-skip { background: var(--gray-soft); color: var(--muted); }
+    .item-input { width: 70px !important; padding: 5px 6px !important; font-size: 0.84rem !important; }
+    .add-item-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(7, 0.8fr) auto;
+      gap: 8px;
+      align-items: end;
+      background: #fafbf9;
+      border: 1px dashed var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) {
+      .add-item-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+    }
+    .dashboard-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>GreenCart — Store Restocking System</h1>
+        <p class="subtitle">Neighborhood grocery inventory &amp; fixed-cycle restock planning</p>
+      </div>
+    </header>
+
+    <!-- Cycle Settings -->
+    <section class="card">
+      <h2>Restock Cycle Settings</h2>
+      <div class="formula-box">
+        <div><strong>Priority Score Formula:</strong> <code>Score = &alpha; &times; norm(Demand/Day) + (1 &minus; &alpha;) &times; norm(Profit Efficiency)</code></div>
+        <div style="margin-top:4px;font-size:0.82rem;color:var(--muted);">
+          Where <code>Demand/Day = Sales/Day + Asks/Day</code>, <code>Profit Efficiency = Profit &divide; ((Cost &divide; Budget) &times; 100)</code>, and <code>norm()</code> scales each metric to <code>[0, 1]</code>.
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div>
+          <label for="truckCap">Truck Space Capacity (units)</label>
+          <input type="number" id="truckCap" min="1" step="1" />
+        </div>
+        <div>
+          <label for="budgetCap">Cycle Budget (₹)</label>
+          <input type="number" id="budgetCap" min="1" step="10" />
+        </div>
+        <div>
+          <label for="cycleDays">Delivery Cycle (days)</label>
+          <input type="number" id="cycleDays" min="1" step="1" />
+        </div>
+        <div>
+          <label for="alphaSlider">Priority &alpha;: <span id="alphaVal">0.50</span></label>
+          <input type="range" id="alphaSlider" min="0" max="1" step="0.05" value="0.5" />
+          <div class="alpha-labels">
+            <span>0.0 (Max Profit)</span>
+            <span>0.5 (Balanced)</span>
+            <span>1.0 (Max Satisfaction)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="restockBtn">Restock</button>
+        <button class="btn-approve" id="approveBtn" disabled>Approve Restock</button>
+        <button class="btn-secondary" id="resetBtn" style="padding: 10px 18px; font-size: 0.92rem;">Reset</button>
+        <span class="status-note" id="actionMsg"></span>
+      </div>
+    </section>
+
+    <!-- Restock Plan Output -->
+    <section class="card hidden" id="resultCard">
+      <h2>Suggested Restock Plan</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>Item</th>
+              <th>Score</th>
+              <th>Demand/Day</th>
+              <th>Cover Days</th>
+              <th>Needed</th>
+              <th>Min / Cycle / Extra</th>
+              <th>Restock Qty</th>
+              <th>Cost (₹)</th>
+              <th>Est. Profit (₹)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="planBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Current Shelf Items & Customer Requests -->
+    <section class="card">
+      <h2>Store Inventory &amp; Customer Requests</h2>
+
+      <div class="add-item-grid">
+        <div>
+          <label for="newName">Item Name</label>
+          <input type="text" id="newName" placeholder="e.g. Almond Milk (1L)" />
+        </div>
+        <div>
+          <label for="newSales">Sales/Day</label>
+          <input type="number" id="newSales" min="0" step="0.5" value="0" />
+        </div>
+        <div>
+          <label for="newAsks">Asks/Day</label>
+          <input type="number" id="newAsks" min="0" step="0.5" value="5" />
+        </div>
+        <div>
+          <label for="newCost">Cost (₹)</label>
+          <input type="number" id="newCost" min="0.1" step="0.1" value="3.0" />
+        </div>
+        <div>
+          <label for="newProfit">Profit (₹)</label>
+          <input type="number" id="newProfit" min="0" step="0.1" value="1.5" />
+        </div>
+        <div>
+          <label for="newStock">Stock</label>
+          <input type="number" id="newStock" min="0" step="1" value="0" />
+        </div>
+        <div>
+          <label for="newMin">Min Stock</label>
+          <input type="number" id="newMin" min="0" step="1" value="0" />
+        </div>
+        <div>
+          <label for="newShelf">Shelf Life (d)</label>
+          <input type="number" id="newShelf" min="1" step="1" value="7" />
+        </div>
+        <div>
+          <button class="btn-primary" id="addItemBtn" type="button">+ Add</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Avg Sales/Day</th>
+              <th>Asks/Day</th>
+              <th>Cost (₹)</th>
+              <th>Profit (₹)</th>
+              <th>Current Stock</th>
+              <th>Min Stock</th>
+              <th>Shelf Life (days)</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Past Cycle History -->
+    <section class="card">
+      <h2>Past Cycle History</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cycle</th>
+              <th>&alpha;</th>
+              <th>Truck Space Used</th>
+              <th>Budget Used</th>
+              <th>Total Sales</th>
+              <th>Total Profit</th>
+              <th>Top Restocked Items</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7">Loading history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Store Overview Charts -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Store Overview</h2>
+        <button class="btn-secondary" id="refreshDashBtn">Refresh Charts</button>
+      </div>
+      <div id="dashboardChart" aria-label="GreenCart Store Overview"></div>
+    </section>
+  </div>
+
+  <script>
+    let itemsData = [];
+    let historyData = [];
+
+    const alphaSlider = document.getElementById("alphaSlider");
+    const alphaVal = document.getElementById("alphaVal");
+    alphaSlider.addEventListener("input", () => {
+      alphaVal.textContent = Number(alphaSlider.value).toFixed(2);
+    });
+
+    function getSettingsPayload() {
+      return {
+        truck_capacity: Number(document.getElementById("truckCap").value),
+        budget: Number(document.getElementById("budgetCap").value),
+        cycle_days: Number(document.getElementById("cycleDays").value),
+        alpha: Number(alphaSlider.value),
+        items: itemsData
+      };
+    }
+
+    function escapeSvg(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderChartsSvg(historyRows, planRows, alpha) {
+      const width = 960;
+      const height = 380;
+      const panels = [[20, 20, 440, 340], [490, 20, 450, 340]];
+      const parts = [
+        `<svg class="dashboard-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" style="background:#ffffff;font-family:Segoe UI,Arial,sans-serif;">`
+      ];
+
+      function txt(x, y, s, size = 11, color = "#1e2a22", weight = "normal", anchor = "start") {
+        return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" fill="${color}" font-weight="${weight}" text-anchor="${anchor}">${escapeSvg(s)}</text>`;
+      }
+
+      // Panel 1: Cycle Sales & Profit History
+      {
+        const [px, py, pw, ph] = panels[0];
+        const gx = px + 46, gy = py + 42, gw = pw - 62, gh = ph - 96;
+        parts.push(txt(px + pw / 2, py + 20, "Cycle Sales & Profit History", 13, "#1e2a22", "bold", "middle"));
+        parts.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#fafbf9" stroke="#dfe5dc"/>`);
+        if (historyRows && historyRows.length) {
+          const labels = historyRows.map(r => String(r.cycle).replace("Cycle ", "C"));
+          const salesVals = historyRows.map(r => Number(r.total_sales));
+          const profitVals = historyRows.map(r => Number(r.total_profit));
+          const maxHist = Math.max(1.0, ...salesVals, ...profitVals);
+          const maxVal = maxHist * 1.12;
+
+          for (const frac of [0.25, 0.5, 0.75, 1.0]) {
+            const yy = gy + gh - frac * gh;
+            parts.push(`<line x1="${gx}" y1="${yy.toFixed(1)}" x2="${gx + gw}" y2="${yy.toFixed(1)}" stroke="#e5e7eb" stroke-dasharray="3,3"/>`);
+            parts.push(txt(gx - 6, yy + 4, Math.round(maxVal * frac), 9, "#5f6f64", "normal", "end"));
+          }
+
+          const n = labels.length;
+          const step = gw / Math.max(n - 1, 1);
+          const salesPts = [];
+          const profitPts = [];
+          for (let i = 0; i < n; i++) {
+            const xx = gx + (n === 1 ? gw / 2 : i * step);
+            const ys = gy + gh - (salesVals[i] / maxVal) * gh;
+            const yp = gy + gh - (profitVals[i] / maxVal) * gh;
+            salesPts.push([xx, ys]);
+            profitPts.push([xx, yp]);
+            parts.push(txt(xx, gy + gh + 16, labels[i], 9.5, "#5f6f64", "normal", "middle"));
+          }
+          if (n > 1) {
+            parts.push(`<polyline fill="none" stroke="#227a4b" stroke-width="2.2" points="${salesPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}"/>`);
+            parts.push(`<polyline fill="none" stroke="#d97706" stroke-width="2.2" points="${profitPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}"/>`);
+          }
+          for (const [x, y] of salesPts) {
+            parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#227a4b"/>`);
+          }
+          for (const [x, y] of profitPts) {
+            parts.push(`<rect x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="6" height="6" fill="#d97706"/>`);
+          }
+          parts.push(`<circle cx="${gx + 10}" cy="${gy + gh + 36}" r="4" fill="#227a4b"/>`);
+          parts.push(txt(gx + 18, gy + gh + 39, "Total Sales (units)", 9.5, "#1e2a22"));
+          parts.push(`<rect x="${gx + 140}" y="${gy + gh + 32}" width="8" height="8" fill="#d97706"/>`);
+          parts.push(txt(gx + 152, gy + gh + 39, "Total Profit (₹)", 9.5, "#1e2a22"));
+        }
+      }
+
+      // Panel 2: Item Priority Score
+      {
+        const [px, py, pw, ph] = panels[1];
+        const gx = px + 128, gy = py + 42, gw = pw - 144, gh = ph - 82;
+        parts.push(txt(px + pw / 2, py + 20, `Item Priority Score (α=${Number(alpha).toFixed(2)})`, 13, "#1e2a22", "bold", "middle"));
+        parts.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#fafbf9" stroke="#dfe5dc"/>`);
+        if (planRows && planRows.length) {
+          const rows = [...planRows].reverse();
+          const rowH = gh / rows.length;
+          const barH = Math.max(6.0, rowH * 0.62);
+          for (const frac of [0.0, 0.25, 0.5, 0.75, 1.0]) {
+            const xx = gx + frac * gw;
+            parts.push(`<line x1="${xx.toFixed(1)}" y1="${gy}" x2="${xx.toFixed(1)}" y2="${gy + gh}" stroke="#e5e7eb" stroke-dasharray="3,3"/>`);
+            parts.push(txt(xx, gy + gh + 14, frac.toFixed(2), 9, "#5f6f64", "normal", "middle"));
+          }
+          rows.forEach((r, i) => {
+            const name = String(r.name).split(" (")[0];
+            const bw = Math.min(1.0, Math.max(0.0, Number(r.score))) * gw;
+            const by = gy + i * rowH + (rowH - barH) / 2;
+            const color = Number(r.restock_qty) > 0 ? "#227a4b" : "#cbd5e1";
+            parts.push(txt(gx - 6, by + barH * 0.78, name, 10, "#1e2a22", "normal", "end"));
+            parts.push(`<rect x="${gx}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" fill="${color}" rx="2"/>`);
+          });
+          parts.push(txt(gx + gw / 2, gy + gh + 30, "Score", 10, "#5f6f64", "normal", "middle"));
+        }
+      }
+
+      parts.push("</svg>");
+      document.getElementById("dashboardChart").innerHTML = parts.join("");
+    }
+
+    async function refreshDashboard(planOverride = null, historyOverride = null) {
+      const payload = getSettingsPayload();
+      const [planRes, histRes] = await Promise.all([
+        planOverride ? Promise.resolve(planOverride) : fetch("/api/restock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(r => r.json()),
+        historyOverride ? Promise.resolve({ history: historyOverride }) : fetch("/api/history").then(r => r.json())
+      ]);
+      historyData = histRes.history || [];
+      renderChartsSvg(historyData, planRes.plan || [], payload.alpha);
+    }
+
+    function renderHistory(rows) {
+      const tbody = document.getElementById("historyBody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7">No past cycle records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.cycle}</strong></td>
+          <td>${r.alpha}</td>
+          <td>${r.truck_used} / ${r.truck_cap} units</td>
+          <td>₹${r.budget_used} / ₹${r.budget_cap}</td>
+          <td>${r.total_sales} units</td>
+          <td><strong>₹${r.total_profit}</strong></td>
+          <td>${r.top_items}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderItems() {
+      const tbody = document.getElementById("itemsBody");
+      tbody.innerHTML = itemsData.map((item, idx) => `
+        <tr>
+          <td><strong>${item.name}</strong></td>
+          <td><input class="item-input" type="number" min="0" step="0.1" value="${item.sales_per_day}" data-idx="${idx}" data-field="sales_per_day"></td>
+          <td><input class="item-input" type="number" min="0" step="0.5" value="${item.asks_per_day ?? 0}" data-idx="${idx}" data-field="asks_per_day"></td>
+          <td><input class="item-input" type="number" min="0.1" step="0.1" value="${item.cost}" data-idx="${idx}" data-field="cost"></td>
+          <td><input class="item-input" type="number" min="0" step="0.05" value="${item.profit}" data-idx="${idx}" data-field="profit"></td>
+          <td><input class="item-input" type="number" min="0" step="1" value="${item.current_stock}" data-idx="${idx}" data-field="current_stock"></td>
+          <td><input class="item-input" type="number" min="0" step="1" value="${item.min_stock ?? 0}" data-idx="${idx}" data-field="min_stock"></td>
+          <td><input class="item-input" type="number" min="1" step="1" value="${item.shelf_life ?? 7}" data-idx="${idx}" data-field="shelf_life"></td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          const val = Number(e.target.value);
+          itemsData[i][field] = val;
+          if (field === "sales_per_day") {
+            itemsData[i].recent_sales = [val];
+          }
+        });
+      });
+    }
+
+    function statusBadge(status) {
+      if (status === "Full + Buffer") return `<span class="badge" style="background:var(--blue-soft);color:var(--blue);">${status}</span>`;
+      if (status === "Full Restock") return `<span class="badge badge-full">${status}</span>`;
+      if (status === "Partial (Capped)" || status === "Min Only (Capped)") return `<span class="badge badge-partial">${status}</span>`;
+      return `<span class="badge badge-skip">${status}</span>`;
+    }
+
+    function renderResult(data) {
+      const s = data.summary;
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("approveBtn").disabled = false;
+
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="stat"><div class="stat-label">Truck Space Used</div><div class="stat-value">${s.truck_used} / ${s.truck_capacity}</div></div>
+        <div class="stat"><div class="stat-label">Budget Used</div><div class="stat-value">₹${s.budget_used.toFixed(2)} / ₹${s.budget_capacity.toFixed(2)}</div></div>
+        <div class="stat"><div class="stat-label">Expected Profit</div><div class="stat-value">₹${s.expected_profit.toFixed(2)}</div></div>
+        <div class="stat"><div class="stat-label">Expected Cycle Sales</div><div class="stat-value">${s.expected_sales} units</div></div>
+      `;
+
+      document.getElementById("planBody").innerHTML = data.plan.map((row, idx) => `
+        <tr>
+          <td>#${idx + 1}</td>
+          <td><strong>${row.name}</strong></td>
+          <td><strong>${row.score.toFixed(3)}</strong></td>
+          <td>${row.demand_per_day} <span style="color:var(--muted);font-size:0.78rem;">(${row.sales_per_day}+${row.asks_per_day})</span></td>
+          <td>${row.effective_days}d <span style="color:var(--muted);font-size:0.78rem;">(SL ${row.shelf_life}d)</span></td>
+          <td>${row.needed}</td>
+          <td>${row.min_restock_qty ?? 0} + ${row.extra_restock_qty ?? row.restock_qty} + ${row.buffer_restock_qty ?? 0}</td>
+          <td><strong>${row.restock_qty}</strong></td>
+          <td>₹${row.total_cost.toFixed(2)}</td>
+          <td>₹${row.total_profit.toFixed(2)}</td>
+          <td>${statusBadge(row.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function init() {
+      const [defRes, histRes] = await Promise.all([
+        fetch("/api/defaults").then(r => r.json()),
+        fetch("/api/history").then(r => r.json())
+      ]);
+
+      document.getElementById("truckCap").value = defRes.truck_capacity;
+      document.getElementById("budgetCap").value = defRes.budget;
+      document.getElementById("cycleDays").value = defRes.cycle_days;
+      alphaSlider.value = defRes.alpha;
+      alphaVal.textContent = Number(defRes.alpha).toFixed(2);
+
+      itemsData = defRes.items;
+      historyData = histRes.history;
+      renderItems();
+      renderHistory(historyData);
+      await refreshDashboard(null, historyData);
+    }
+
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      const name = document.getElementById("newName").value.trim();
+      if (!name) return;
+      const sales = Number(document.getElementById("newSales").value) || 0;
+      itemsData.push({
+        name,
+        sales_per_day: sales,
+        asks_per_day: Number(document.getElementById("newAsks").value) || 0,
+        cost: Number(document.getElementById("newCost").value) || 1.0,
+        profit: Number(document.getElementById("newProfit").value) || 0.5,
+        current_stock: Number(document.getElementById("newStock").value) || 0,
+        min_stock: Number(document.getElementById("newMin").value) || 0,
+        shelf_life: Number(document.getElementById("newShelf").value) || 7,
+        recent_sales: [sales]
+      });
+      document.getElementById("newName").value = "";
+      renderItems();
+      document.getElementById("actionMsg").textContent = `Added "${name}". Click Restock to include it.`;
+      refreshDashboard(null, historyData);
+    });
+
+    document.getElementById("restockBtn").addEventListener("click", async () => {
+      document.getElementById("actionMsg").textContent = "";
+      const res = await fetch("/api/restock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getSettingsPayload())
+      });
+      const data = await res.json();
+      renderResult(data);
+      await refreshDashboard(data, historyData);
+    });
+
+    document.getElementById("approveBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getSettingsPayload())
+      });
+      const data = await res.json();
+      itemsData = data.items;
+      historyData = data.history;
+      document.getElementById("resultCard").classList.add("hidden");
+      document.getElementById("approveBtn").disabled = true;
+      document.getElementById("actionMsg").textContent =
+        `Restock approved for ${data.approved_entry.cycle}. Inventory and sales updated.`;
+      renderItems();
+      renderHistory(historyData);
+      await refreshDashboard(null, historyData);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/reset", { method: "POST" });
+      const data = await res.json();
+      document.getElementById("truckCap").value = data.truck_capacity;
+      document.getElementById("budgetCap").value = data.budget;
+      document.getElementById("cycleDays").value = data.cycle_days;
+      alphaSlider.value = data.alpha;
+      alphaVal.textContent = Number(data.alpha).toFixed(2);
+
+      itemsData = data.items;
+      historyData = data.history;
+      document.getElementById("resultCard").classList.add("hidden");
+      document.getElementById("approveBtn").disabled = true;
+      document.getElementById("actionMsg").textContent = "Store data reset to defaults.";
+      renderItems();
+      renderHistory(historyData);
+      await refreshDashboard(null, historyData);
+    });
+
+    document.getElementById("refreshDashBtn").addEventListener("click", () => refreshDashboard());
+
+    init();
+  </script>
+</body>
+</html>
