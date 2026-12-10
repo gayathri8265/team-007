@@ -146,7 +146,7 @@ FUNCTION approve_restock_cycle(items, truck_capacity, budget, cycle_days, alpha)
 |---|---|---|---|
 | **Brute Force (all combinations)** | `O(2^n)` (or worse across unit quantities) | `O(n)` | Exponentially slow as store catalog grows; impractical beyond ~20 items. |
 | **0/1 Knapsack (Recursion)** | `O(2^n)` | `O(n)` (call stack) | Re-evaluates overlapping subproblems and forces all-or-nothing orders per item instead of partial restocking. |
-| **Multi-Constraint 0/1 Knapsack (Dynamic Programming)** | `O(n * W * B)` | `O(n * W * B)` | With *two* simultaneous capacities (truck space `W` and rupee budget `B`), a 3D DP table scales with budget size and doesn't cleanly separate Pass 1 safety floors from Pass 3 buffer rules. |
+| **0/1 Knapsack (Dynamic Programming)** | `O(n * W)` | `O(n * W)` | Standard DP optimizes a single capacity (`W`), uses extra table memory, and forces all-or-nothing orders instead of cleanly separating Pass 1 safety floors from Pass 3 buffer rules. |
 | **Greedy + Bubble / Selection Sort** | `O(n^2)` | `O(n)` | Quadratic sorting is slower than built-in `sorted()` as `n` increases. |
 | **Weighted Greedy + `sorted()` (Chosen)** | **`O(n log n)`** | **`O(n)`** | Fast, easy to tune via `α`, naturally supports partial unit fills, and enforces Passes 1 → 2 → 3 cleanly. |
 
